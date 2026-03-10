@@ -6,6 +6,7 @@
 
 import dotenv from 'dotenv';
 import express, { Request } from 'express';
+import path from 'path';
 import session from 'express-session';
 import memoryStore from 'memorystore';
 
@@ -40,7 +41,9 @@ const {
   RP_ID = 'auth.tomcolvin.co.uk',
 } = process.env;
 
-app.use(express.static('./public/'));
+// serve the demo frontend from the top‑level public directory; when the container
+// runs the working directory will be the repository root so "public" exists there
+app.use(express.static(path.join(process.cwd(), 'public')));
 app.use(express.json());
 app.use(
   session({
