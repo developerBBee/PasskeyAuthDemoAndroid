@@ -49,10 +49,10 @@ an HTTP server instead of a Functions trigger.
 
 ### Local development
 
-To iterate locally you can still use the same TypeScript sources:
+To iterate locally you can still use the same TypeScript sources from the
+project root:
 
 ```bash
-cd functions
 npm install    # first time
 npm run build   # compile to lib/
 npm start       # start the server with Node

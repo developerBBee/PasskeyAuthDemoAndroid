@@ -43,6 +43,7 @@ const {
 
 // serve the demo frontend from the top‑level public directory; when the container
 // runs the working directory will be the repository root so "public" exists there
+console.log("path", path.join(process.cwd(), 'public'));
 app.use(express.static(path.join(process.cwd(), 'public')));
 app.use(express.json());
 app.use(

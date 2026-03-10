@@ -1,5 +1,5 @@
 {
-  "name": "functions",
+  "name": "passkey-auth-demo-server",
   "scripts": {
     "build": "tsc",
     "build:watch": "tsc --watch",
