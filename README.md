@@ -1,6 +1,6 @@
 # Passkey demo app on Android
 
-This app demonstrates a full end-to-end passkey implementation with a NodeJS server and Javascript front-end, using [SimpleWebAuthn](https://simplewebauthn.dev/). The code is an express application, but re-jigged to work with Firebase.
+This app demonstrates a full end-to-end passkey implementation with a NodeJS server and Javascript front-end, using [SimpleWebAuthn](https://simplewebauthn.dev/). The code is an express application.
 
 This also works with the Android implementation at https://github.com/tdcolvin/PasskeyAuthDemoAndroid.
 

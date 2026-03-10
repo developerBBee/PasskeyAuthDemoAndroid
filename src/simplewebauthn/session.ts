@@ -1,4 +1,4 @@
-import * as admin from "firebase-admin";
+import { Firestore } from "@google-cloud/firestore";
 
 export interface SessionInfo {
     expectedChallenge?: string | null;
@@ -13,13 +13,15 @@ function verifySafeSessionId(sessionId: string) {
     }
 }
 
+const db = new Firestore();
+
 export async function updateSession(sessionId: string, sessionInfo: SessionInfo) {
     verifySafeSessionId(sessionId);
-    await admin.database().ref("sessions").child(sessionId).update(sessionInfo);
+    await db.collection("sessions").doc(sessionId).set(sessionInfo, { merge: true });
 }
 
 export async function getSession(sessionId: string): Promise<SessionInfo> {
     verifySafeSessionId(sessionId);
-    const dataSnapshot = await admin.database().ref("sessions").child(sessionId).get();
-    return dataSnapshot.val() as SessionInfo;
+    const doc = await db.collection("sessions").doc(sessionId).get();
+    return (doc.exists ? (doc.data() as SessionInfo) : {}) as SessionInfo;
 }

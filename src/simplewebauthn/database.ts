@@ -1,29 +1,31 @@
 import { WebAuthnCredential } from "@simplewebauthn/server";
-import * as admin from "firebase-admin";
+import { Firestore, FieldValue } from "@google-cloud/firestore";
 import { LoggedInUser } from "./example-server";
 
+// Firestore client uses Application Default Credentials when run inside Google Cloud.
+const db = new Firestore();
+
 export async function getUserByUsername(username: string): Promise<LoggedInUser | undefined> {
-    const dataSnapshot = await admin.database().ref("users").orderByChild("username").equalTo(username).limitToFirst(1).get();
-    if (!dataSnapshot.exists()) {
+    const snapshot = await db.collection("users").where("username", "==", username).limit(1).get();
+    if (snapshot.empty) {
         return undefined;
     }
 
-    const userAndKey = dataSnapshot.val();
-    const keys = Object.keys(userAndKey);
-    if (keys.length === 0) {
-        return undefined;
-    }
-
-    return userAndKey[keys[0]];
+    const doc = snapshot.docs[0];
+    return { id: doc.id, ... (doc.data() as Omit<LoggedInUser, 'id'>) };
 }
 
 export async function getUserById(userId: string): Promise<LoggedInUser | undefined> {
-    const dataSnapshot = await admin.database().ref("users").child(userId).get();
-    return { id: userId, ... dataSnapshot.val() };
+    const doc = await db.collection("users").doc(userId).get();
+    if (!doc.exists) {
+        return undefined;
+    }
+
+    return { id: userId, ... (doc.data() as Omit<LoggedInUser, 'id'>) };
 }
 
 export async function addUser(userId: string, username: string) {
-    await admin.database().ref("users").child(userId).set({ username });
+    await db.collection("users").doc(userId).set({ username });
 }
 
 export async function addUserCredential(userId: string, credentials: WebAuthnCredential) {
@@ -32,8 +34,9 @@ export async function addUserCredential(userId: string, credentials: WebAuthnCre
         throw Error("No such user");
     }
 
-    user.credentials = user.credentials ?? [];
-    user.credentials.push(credentials);
-    await admin.database().ref("users").child(userId).child("credentials").set(user.credentials);
+    // Use arrayUnion to avoid needing to read/update the entire array manually.
+    await db.collection("users").doc(userId).update({
+        credentials: FieldValue.arrayUnion(credentials),
+    });
 }
 

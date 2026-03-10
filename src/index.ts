@@ -8,11 +8,6 @@
  */
 
 import { app } from "./simplewebauthn/index";
-import * as admin from "firebase-admin";
-
-// initialize Firebase Admin SDK (Cloud Run will supply credentials automatically via
-// the metadata server when running in a Google Cloud project)
-admin.initializeApp();
 
 // start the Express application on the port provided by the environment (Cloud Run
 // sets PORT=8080 by default)
