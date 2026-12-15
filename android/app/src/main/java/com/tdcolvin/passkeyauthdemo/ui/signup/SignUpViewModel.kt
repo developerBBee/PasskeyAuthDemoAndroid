@@ -6,13 +6,14 @@ import androidx.credentials.CreatePublicKeyCredentialResponse
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.tdcolvin.passkeyauthdemo.BuildConfig
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -43,9 +44,7 @@ class SignUpViewModel @Inject constructor(
             _uiState.update { it.copy(isGettingRegistrationOptionsJson = true) }
 
             val result = runCatching {
-                val url = HttpUrl.Builder()
-                    .scheme("https")
-                    .host("auth.tomcolvin.co.uk")
+                val url = BuildConfig.SERVER_URL.toHttpUrl().newBuilder()
                     .addPathSegment("generate-registration-options")
                     .addQueryParameter("username", username)
                     .build()
@@ -103,9 +102,7 @@ class SignUpViewModel @Inject constructor(
                 val registrationResponseJson = _uiState.value.createPasskeyResult?.getOrNull()
                     ?: throw Exception("No registration response available")
 
-                val url = HttpUrl.Builder()
-                    .scheme("https")
-                    .host("auth.tomcolvin.co.uk")
+                val url = BuildConfig.SERVER_URL.toHttpUrl().newBuilder()
                     .addPathSegment("verify-registration")
                     .build()
                 val request = Request.Builder()

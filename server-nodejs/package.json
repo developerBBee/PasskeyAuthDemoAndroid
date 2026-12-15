@@ -4,7 +4,9 @@
     "build": "tsc",
     "build:watch": "tsc --watch",
     "start": "node lib/index.js",
-    "dev": "ts-node src/index.ts"
+    "dev": "ts-node src/index.ts",
+    "dev:local": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8081 GOOGLE_CLOUD_PROJECT=demo-passkey ts-node src/index.ts",
+    "emulators": "firebase emulators:start --only firestore --project demo-passkey --import=./emulator-data --export-on-exit=./emulator-data"
   },
   "engines": {
     "node": "22"

@@ -8,13 +8,14 @@ import androidx.credentials.GetPublicKeyCredentialOption
 import androidx.credentials.PublicKeyCredential
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.tdcolvin.passkeyauthdemo.BuildConfig
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -45,9 +46,7 @@ class SignInViewModel @Inject constructor(
             _uiState.update { it.copy(isGettingAuthenticationOptionsJson = true) }
 
             val result = runCatching {
-                val url = HttpUrl.Builder()
-                    .scheme("https")
-                    .host("auth.tomcolvin.co.uk")
+                val url = BuildConfig.SERVER_URL.toHttpUrl().newBuilder()
                     .addPathSegment("generate-authentication-options")
                     .addQueryParameter("username", username)
                     .build()
@@ -113,9 +112,7 @@ class SignInViewModel @Inject constructor(
                 val authenticationResponseJson = _uiState.value.getCredentialResult?.getOrNull()
                     ?: throw Exception("No authentication response available")
 
-                val url = HttpUrl.Builder()
-                    .scheme("https")
-                    .host("auth.tomcolvin.co.uk")
+                val url = BuildConfig.SERVER_URL.toHttpUrl().newBuilder()
                     .addPathSegment("verify-authentication")
                     .build()
                 val request = Request.Builder()

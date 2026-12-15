@@ -1,16 +1,25 @@
-*.iml
+# Build output and caches
 .gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
+.kotlin/
 /build
-/captures
 .externalNativeBuild
 .cxx
-local.properties
 /app/release
+*.apk
+*.aab
+
+# Machine-specific configuration
+local.properties
+
+# IDE settings: ignore everything except the shared code style and inspections
+*.iml
+/.idea/*
+!/.idea/codeStyles/
+!/.idea/inspectionProfiles/
+
+# Android Studio captures, heap dumps and app data backups
+/captures
+*.hprof
+*.backup
+
+.DS_Store

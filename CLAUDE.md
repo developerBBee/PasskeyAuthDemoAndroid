@@ -30,10 +30,14 @@ Android(`android/` で実行。Android SDK が必要なので `ANDROID_HOME` か
 npm ci
 npm run build   # tsc → lib/
 npm start       # lib/index.js を起動(要 build)
-npm run dev     # ts-node で直接起動
+npm run dev     # ts-node で直接起動(本物の Firestore に接続)
+
+# ローカル開発(それぞれ別ターミナルで起動)
+npm run emulators   # Firestore エミュレーター(8081、UI は 4000)。Firebase CLI と Java 21+ が必要
+npm run dev:local   # エミュレーターに接続してサーバーを起動(8080)
 ```
 
-lint とテストのスクリプトはない。`public/` は `process.cwd()` 基準で配信されるため、必ず `server-nodejs/` から起動する。API の実行には Firestore に接続できる Application Default Credentials が必要。環境変数は `PORT`(既定 8080)、`RP_ID`(既定 `auth.tomcolvin.co.uk`)、`ENABLE_CONFORMANCE`(`true` で `/fido` に FIDO 適合性テスト用ルートを追加)で、`.env` からも読み込まれる。
+lint とテストのスクリプトはない。`public/` は `process.cwd()` 基準で配信されるため、必ず `server-nodejs/` から起動する。`dev:local` 以外で API を実行するには、Firestore に接続できる Application Default Credentials が必要。環境変数は `PORT`(既定 8080)、`RP_ID`(既定 `auth.tomcolvin.co.uk`)、`ENABLE_CONFORMANCE`(`true` で `/fido` に FIDO 適合性テスト用ルートを追加)で、`.env` からも読み込まれる。
 
 デプロイ先は Cloud Run(`Dockerfile`、手順は `server-nodejs/README.md`)。
 
@@ -72,10 +76,12 @@ Realtime Database と Firebase Functions からは移行済み。`firebase.json`
 
 パスキーは次の値がすべて一致しないと動作しない。ドメイン、パッケージ名、署名鍵を変更するときは同時に更新する。
 
-- ドメイン: `SignUpViewModel` / `SignInViewModel` にハードコードされたホスト(計4か所)と、サーバーの `RP_ID`
+- ドメイン: サーバーの `RP_ID` と、`assetlinks.json` を公開しているドメイン
 - パッケージ名: `applicationId` と `public/.well-known/assetlinks.json` の `package_name`
 - 署名証明書の SHA-256: `assetlinks.json` の `sha256_cert_fingerprints`(16進)と、`src/simplewebauthn/index.ts` の `expectedOrigin` の `android:apk-key-hash:`(同じ値のパディングなし base64url)
 
 debug と release はどちらも、意図的にコミットされたデモ用キーストア `android/keystore-password-aaaaaa.jks` で署名される。
 
-`android/` のアプリは公開サーバー `auth.tomcolvin.co.uk` に接続するため、サーバーのローカル変更はそのままではアプリに反映されない。また `expectedOrigin` は `https://${RP_ID}` に固定されているので、`http://localhost:8080` からの検証は `RP_ID=localhost` にしても失敗する。
+アプリの接続先は `app/build.gradle.kts` の `BuildConfig.SERVER_URL`。release は `https://auth.tomcolvin.co.uk`、debug は `http://10.0.2.2:8080`(エミュレーターから見たホスト PC)で、debug は `-PserverUrl=` で上書きできる。HTTP は `app/src/debug/` の network security config で debug のみ、`10.0.2.2` と `localhost` に限って許可している。
+
+接続先がローカルでも `RP_ID` は既定値のままにする。`assetlinks.json` が公開ドメインにあるため、`localhost` にするとアプリのパスキーが使えない。ブラウザからは、`expectedOrigin` が `https://${RP_ID}` に固定されているので、`http://localhost:8080` からの検証は `RP_ID=localhost` にしても失敗する。

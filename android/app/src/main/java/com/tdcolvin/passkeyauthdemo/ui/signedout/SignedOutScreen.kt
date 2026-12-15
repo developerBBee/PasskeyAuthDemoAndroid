@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.tdcolvin.passkeyauthdemo.BuildConfig
 
 @Composable
 fun SignedOutScreen(
@@ -44,7 +45,7 @@ fun SignedOutScreenContent(
             style = MaterialTheme.typography.headlineMedium
         )
 
-        Text(text = "Authenticating to auth.tomcolvin.co.uk", textAlign = TextAlign.Center)
+        Text(text = "Authenticating to ${BuildConfig.SERVER_URL}", textAlign = TextAlign.Center)
 
         Text(
             modifier = Modifier.padding(top = 16.dp),

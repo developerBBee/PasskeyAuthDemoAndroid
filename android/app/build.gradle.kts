@@ -39,9 +39,14 @@ android {
                 "proguard-rules.pro"
             )
             signingConfig = signingConfigs["default"]
+            buildConfigField("String", "SERVER_URL", "\"https://auth.tomcolvin.co.uk\"")
         }
         debug {
             signingConfig = signingConfigs["default"]
+            // 10.0.2.2 is the host machine as seen from the Android emulator.
+            // Override with -PserverUrl=... (e.g. http://localhost:8080 with `adb reverse`).
+            val serverUrl = providers.gradleProperty("serverUrl").getOrElse("http://10.0.2.2:8080")
+            buildConfigField("String", "SERVER_URL", "\"$serverUrl\"")
         }
     }
     compileOptions {
@@ -49,6 +54,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures {
+        buildConfig = true
         compose = true
         resValues = true
     }
